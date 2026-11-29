@@ -16,6 +16,12 @@ public class NPCController : MonoBehaviour
 
     [SerializeField] private float playerStoppingDistance = 1.5f;
 
+    [Header("Paciência do Cliente")]
+    [SerializeField] private float patienceTime = 20f;
+
+    private float patienceTimer;
+    private bool patienceStarted = false;
+
     [Header("Animação")]
     [SerializeField] private Animator animator;
 
@@ -60,6 +66,7 @@ public class NPCController : MonoBehaviour
                 break;
 
             case NPCState.WaitingForService:
+                UpdatePatience();
                 break;
 
             case NPCState.Leaving:
@@ -101,6 +108,49 @@ public class NPCController : MonoBehaviour
 
             // Garante que não fique virado para o lado errado.
             animator.SetBool("Walking", false);
+
+            // Inicia a paciência quando chega ao balcão.
+            patienceTimer = patienceTime;
+            patienceStarted = true;
+
+            Debug.Log(
+                $"{customerData.customerName} está esperando atendimento."
+            );
+        }
+    }
+
+    private void UpdatePatience()
+    {
+        if (!patienceStarted || wasServed)
+            return;
+
+        patienceTimer -= Time.deltaTime;
+
+        if (patienceTimer <= 0f)
+        {
+            CustomerLeavesWithoutService();
+        }
+    }
+
+    private void CustomerLeavesWithoutService()
+    {
+        if (currentState == NPCState.Leaving)
+            return;
+
+        Debug.Log(
+            $"{customerData.customerName} perdeu a paciência e foi embora!"
+        );
+
+        patienceStarted = false;
+
+        currentState = NPCState.Leaving;
+
+        InteractableNPC interactable =
+            GetComponent<InteractableNPC>();
+
+        if (interactable != null)
+        {
+            interactable.enabled = false;
         }
     }
 
@@ -186,6 +236,13 @@ public class NPCController : MonoBehaviour
     public void StartService()
     {
         wasServed = true;
+
+        // Cancela o timer de paciência.
+        patienceStarted = false;
+
+        Debug.Log(
+            $"{customerData.customerName} começou a ser atendido."
+        );
     }
 
     public void FinishService()
@@ -194,6 +251,8 @@ public class NPCController : MonoBehaviour
 
         if (currentState == NPCState.Leaving)
             return;
+
+        patienceStarted = false;
 
         currentState = NPCState.Leaving;
 
@@ -239,5 +298,11 @@ public class NPCController : MonoBehaviour
     public InstrumentData GetDesiredInstrument()
     {
         return customerData.desiredInstrument;
+    }
+
+    // Retorna os instrumentos que o cliente aceita.
+    public InstrumentData[] GetAcceptedInstruments()
+    {
+        return customerData.acceptedInstruments.ToArray();
     }
 }

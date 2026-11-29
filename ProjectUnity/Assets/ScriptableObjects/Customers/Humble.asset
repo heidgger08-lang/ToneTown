@@ -14,6 +14,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CustomerData
   customerName: Humble
   dialogues:
-  - "Ol\xE1."
-  - "Preciso de algo que seja bem vers\xE1til."
+  - "Ol\xE1. Tudo bem?"
+  - "T\xF4 procurando algo com um som mais leve e brilhante. Gosto de tocar umas
+    m\xFAsicas mais tranquilas, mas tamb\xE9m quero conseguir fazer uns solos sem
+    o som ficar muito pesado."
   desiredInstrument: {fileID: 11400000, guid: 08cfcff010e4ee04fb950a09f83939f9, type: 2}
+  acceptedInstruments:
+  - {fileID: 11400000, guid: 6dee9521276a9184f8ab500fe037c1ff, type: 2}

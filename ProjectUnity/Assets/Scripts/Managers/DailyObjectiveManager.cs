@@ -1,15 +1,14 @@
-
 using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
+// Controla os objetivos do jogo.
 public class DailyObjectiveManager : MonoBehaviour
 {
     public static DailyObjectiveManager Instance;
 
-    // Avisará o NPCSpawner quando o primeiro instrumento for comprado.
     public static Action OnFirstPurchaseCompleted;
 
     [Header("UI")]
@@ -28,6 +27,11 @@ public class DailyObjectiveManager : MonoBehaviour
     private int salesCount = 0;
     private int totalMoneyEarned = 0;
 
+    private bool endGameStarted = false;
+
+    // Controla se já iniciamos uma sessão de jogo.
+    private static bool sessionInitialized = false;
+
     public static int FinalSalesCount;
     public static int FinalMoneyEarned;
 
@@ -38,10 +42,142 @@ public class DailyObjectiveManager : MonoBehaviour
 
     private void Start()
     {
-        objectiveText.text = "☐ Compre um instrumento no jornal";
+        if (!sessionInitialized)
+        {
+            // Nova sessão: reinicia os objetivos.
+            counterObjectiveCompleted = false;
+            firstCustomerObjective = true;
+            salesCount = 0;
+            totalMoneyEarned = 0;
+
+            SaveObjectives();
+
+            sessionInitialized = true;
+
+            Debug.Log("Nova sessão: objetivos reiniciados.");
+        }
+        else
+        {
+            // Troca de cena: recupera o progresso.
+            LoadObjectives();
+        }
+
+        UpdateObjectiveText();
+
+        if (counterObjectiveCompleted)
+            OnFirstPurchaseCompleted?.Invoke();
     }
 
-    // Chamado SOMENTE quando o jogador realmente compra um instrumento.
+    // =========================
+    // REINICIAR SESSÃO
+    // =========================
+
+    public static void ResetSession()
+    {
+        sessionInitialized = false;
+
+        FinalSalesCount = 0;
+        FinalMoneyEarned = 0;
+
+        Debug.Log("Sessão de objetivos resetada.");
+    }
+
+    // =========================
+    // CARREGAR OBJETIVOS
+    // =========================
+
+    private void LoadObjectives()
+    {
+        if (SaveManager.Instance == null)
+        {
+            Debug.LogWarning(
+                "DailyObjectiveManager: SaveManager não encontrado."
+            );
+
+            return;
+        }
+
+        if (!SaveManager.Instance.SaveExists())
+        {
+            counterObjectiveCompleted = false;
+            firstCustomerObjective = true;
+            salesCount = 0;
+            totalMoneyEarned = 0;
+
+            return;
+        }
+
+        SaveManager.Instance.LoadObjectives(
+            out counterObjectiveCompleted,
+            out firstCustomerObjective,
+            out salesCount,
+            out totalMoneyEarned
+        );
+
+        if (!counterObjectiveCompleted)
+            firstCustomerObjective = true;
+
+        Debug.Log("Objetivos carregados.");
+    }
+
+    // =========================
+    // SALVAR OBJETIVOS
+    // =========================
+
+    private void SaveObjectives()
+    {
+        if (SaveManager.Instance == null)
+        {
+            Debug.LogWarning(
+                "DailyObjectiveManager: SaveManager não encontrado."
+            );
+
+            return;
+        }
+
+        SaveManager.Instance.SaveObjectives(
+            counterObjectiveCompleted,
+            firstCustomerObjective,
+            salesCount,
+            totalMoneyEarned
+        );
+    }
+
+    // =========================
+    // ATUALIZAR TEXTO
+    // =========================
+
+    private void UpdateObjectiveText()
+    {
+        if (objectiveText == null)
+        {
+            Debug.LogWarning(
+                "DailyObjectiveManager: Objective Text não atribuído."
+            );
+
+            return;
+        }
+
+        if (!counterObjectiveCompleted)
+        {
+            objectiveText.text =
+                "☐ Compre um instrumento no jornal";
+        }
+        else if (firstCustomerObjective)
+        {
+            objectiveText.text =
+                "☐ Atenda seu primeiro cliente";
+        }
+        else
+        {
+            UpdateSalesText();
+        }
+    }
+
+    // =========================
+    // PRIMEIRA COMPRA
+    // =========================
+
     public void RegisterPurchase()
     {
         if (counterObjectiveCompleted)
@@ -49,10 +185,12 @@ public class DailyObjectiveManager : MonoBehaviour
 
         counterObjectiveCompleted = true;
 
-        // Libera o primeiro NPC.
         OnFirstPurchaseCompleted?.Invoke();
 
-        objectiveText.text = "✓ Compre um instrumento no jornal";
+        objectiveText.text =
+            "✓ Compre um instrumento no jornal";
+
+        SaveObjectives();
 
         StartCoroutine(ShowFirstCustomerObjective());
     }
@@ -63,24 +201,36 @@ public class DailyObjectiveManager : MonoBehaviour
 
         yield return StartCoroutine(FadeOut());
 
-        objectiveText.text = "☐ Atenda seu primeiro cliente";
+        objectiveText.text =
+            "☐ Atenda seu primeiro cliente";
 
         yield return StartCoroutine(FadeIn());
     }
 
-    // Chamado quando uma venda é realizada com sucesso.
+    // =========================
+    // REGISTRAR VENDA
+    // =========================
+
     public void RegisterSale(int saleAmount)
     {
+        if (endGameStarted)
+            return;
+
         salesCount++;
+
         totalMoneyEarned += saleAmount;
 
         Debug.Log(
             $"Venda registrada: {salesCount}/{salesGoal}"
         );
 
+        SaveObjectives();
+
         if (salesCount >= salesGoal)
         {
             UpdateSalesText();
+
+            endGameStarted = true;
 
             StartCoroutine(EndGame());
 
@@ -90,6 +240,8 @@ public class DailyObjectiveManager : MonoBehaviour
         if (firstCustomerObjective)
         {
             firstCustomerObjective = false;
+
+            SaveObjectives();
 
             StartCoroutine(ShowSalesObjective());
 
@@ -112,9 +264,16 @@ public class DailyObjectiveManager : MonoBehaviour
 
     private void UpdateSalesText()
     {
+        if (objectiveText == null)
+            return;
+
         objectiveText.text =
             $"☐ Venda {salesGoal} instrumentos. ({salesCount}/{salesGoal})";
     }
+
+    // =========================
+    // FINAL DO JOGO
+    // =========================
 
     private IEnumerator EndGame()
     {
@@ -126,6 +285,10 @@ public class DailyObjectiveManager : MonoBehaviour
         SceneManager.LoadScene("Credits");
     }
 
+    // =========================
+    // GETTERS
+    // =========================
+
     public int GetSalesCount()
     {
         return salesCount;
@@ -136,8 +299,15 @@ public class DailyObjectiveManager : MonoBehaviour
         return totalMoneyEarned;
     }
 
+    // =========================
+    // FADE
+    // =========================
+
     private IEnumerator FadeOut()
     {
+        if (objectiveText == null)
+            yield break;
+
         Color originalColor = objectiveText.color;
 
         float timer = 0f;
@@ -172,6 +342,9 @@ public class DailyObjectiveManager : MonoBehaviour
 
     private IEnumerator FadeIn()
     {
+        if (objectiveText == null)
+            yield break;
+
         Color color = objectiveText.color;
 
         float timer = 0f;
@@ -204,4 +377,3 @@ public class DailyObjectiveManager : MonoBehaviour
         );
     }
 }
-

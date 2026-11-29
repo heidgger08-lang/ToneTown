@@ -1,4 +1,5 @@
-using UnityEngine;
+Ôªøusing UnityEngine;
+using System.Linq;
 
 public class RecommendationUI : MonoBehaviour
 {
@@ -9,7 +10,7 @@ public class RecommendationUI : MonoBehaviour
 
     private bool isOpen;
 
-    // Abre o painel de recomendaÁ„o.
+    // Abre o painel de recomenda√ß√£o.
     public void OpenRecommendation(NPCController npc)
     {
         if (npc == null)
@@ -21,7 +22,7 @@ public class RecommendationUI : MonoBehaviour
 
         isOpen = true;
 
-        Debug.Log("Painel de recomendaÁ„o aberto.");
+        Debug.Log("Painel de recomenda√ß√£o aberto.");
     }
 
     // Fecha o painel sem finalizar o atendimento.
@@ -34,7 +35,7 @@ public class RecommendationUI : MonoBehaviour
         Debug.Log(">>> PAINEL FECHADO | isOpen = " + isOpen);
     }
 
-    // Retorna se o painel est· aberto.
+    // Retorna se o painel est√° aberto.
     public bool IsOpen()
     {
         return recommendationPanel != null &&
@@ -46,7 +47,7 @@ public class RecommendationUI : MonoBehaviour
     {
         if (currentNPC == null)
         {
-            Debug.LogWarning("Nenhum NPC est· sendo atendido.");
+            Debug.LogWarning("Nenhum NPC est√° sendo atendido.");
             return;
         }
 
@@ -58,20 +59,21 @@ public class RecommendationUI : MonoBehaviour
 
         if (InventoryManager.Instance == null)
         {
-            Debug.LogError("InventoryManager n„o encontrado na cena.");
+            Debug.LogError("InventoryManager n√£o encontrado na cena.");
             return;
         }
 
         if (EconomyManager.Instance == null)
         {
-            Debug.LogError("EconomyManager n„o encontrado na cena.");
+            Debug.LogError("EconomyManager n√£o encontrado na cena.");
             return;
         }
 
+        // Instrumento preferido do cliente.
         InstrumentData desiredInstrument =
             currentNPC.GetDesiredInstrument();
 
-        // Verifica se o instrumento est· no estoque.
+        // Verifica se o instrumento est√° no estoque.
         int stock =
             InventoryManager.Instance.GetQuantity(selectedInstrument);
 
@@ -83,53 +85,48 @@ public class RecommendationUI : MonoBehaviour
             );
 
             Debug.Log(
-                $"{selectedInstrument.instrumentName} est· SOLD OUT."
+                $"{selectedInstrument.instrumentName} est√° SOLD OUT."
             );
 
             return;
         }
 
-        // Acertou a recomendaÁ„o.
-        if (selectedInstrument == desiredInstrument)
+        // Verifica se √© o instrumento preferido.
+        bool isPreferred =
+            selectedInstrument == desiredInstrument;
+
+        // Verifica se o cliente aceita o instrumento.
+        bool isAccepted =
+            currentNPC.GetAcceptedInstruments()
+            .Contains(selectedInstrument);
+
+        // ‚ù§Ô∏è Instrumento preferido.
+        if (isPreferred)
         {
-            // Remove o instrumento do estoque.
-            bool removed =
-                InventoryManager.Instance.RemoveInstrument(
-                    selectedInstrument
-                );
-
-            if (!removed)
-                return;
-
-            // Adiciona o dinheiro da venda.
-            EconomyManager.Instance.AddMoney(
-                selectedInstrument.salePrice
-            );
-
-            // Registra a venda no objetivo di·rio.
-            DailyObjectiveManager.Instance.RegisterSale(
-                selectedInstrument.salePrice
-            );
-
-            NotificationManager.Instance.Show(
-                $"+R$ {selectedInstrument.salePrice:N0}",
+            CompleteSale(
+                selectedInstrument,
+                "+R$ " + selectedInstrument.salePrice.ToString("N0"),
                 Color.green
             );
 
             Debug.Log(
-                $"Venda realizada: {selectedInstrument.instrumentName}"
+                $"Cliente adorou! {selectedInstrument.instrumentName} era o instrumento preferido."
+            );
+        }
+        // Instrumento que ele aceita.
+        else if (isAccepted)
+        {
+            CompleteSale(
+                selectedInstrument,
+                "Venda realizada!",
+                Color.yellow
             );
 
-            // Fecha o painel.
-            CloseRecommendation();
-
-            // Finaliza o atendimento e manda o cliente embora.
-            currentNPC.FinishService();
-
-            // Agora sim n„o precisamos mais do NPC.
-            currentNPC = null;
+            Debug.Log(
+                $"Cliente aceitou {selectedInstrument.instrumentName}, embora n√£o fosse sua prefer√™ncia."
+            );
         }
-        // Errou a recomendaÁ„o.
+        // Instrumento recusado.
         else
         {
             NotificationManager.Instance.Show(
@@ -137,16 +134,58 @@ public class RecommendationUI : MonoBehaviour
                 Color.red
             );
 
-            Debug.Log("Cliente saiu sem comprar.");
+            Debug.Log(
+                $"{selectedInstrument.instrumentName} foi recusado pelo cliente."
+            );
 
-            // Fecha o painel.
             CloseRecommendation();
 
-            // Finaliza o atendimento.
             currentNPC.FinishService();
 
-            // Limpa a referÍncia.
             currentNPC = null;
         }
+    }
+
+    // Realiza uma venda.
+    private void CompleteSale(
+        InstrumentData instrument,
+        string notificationText,
+        Color notificationColor)
+    {
+        // Remove do estoque.
+        bool removed =
+            InventoryManager.Instance.RemoveInstrument(instrument);
+
+        if (!removed)
+            return;
+
+        // Adiciona dinheiro.
+        EconomyManager.Instance.AddMoney(
+            instrument.salePrice
+        );
+
+        // Registra venda no objetivo.
+        DailyObjectiveManager.Instance.RegisterSale(
+            instrument.salePrice
+        );
+
+        // Notifica√ß√£o.
+        NotificationManager.Instance.Show(
+            notificationText,
+            notificationColor
+        );
+
+        Debug.Log(
+            $"Venda realizada: {instrument.instrumentName}"
+        );
+
+        // Fecha painel.
+        CloseRecommendation();
+
+        // Finaliza atendimento.
+        currentNPC.FinishService();
+
+        // Limpa refer√™ncia.
+        currentNPC = null;
     }
 }

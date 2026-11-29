@@ -10,6 +10,11 @@ public class CustomerData : ScriptableObject
     [TextArea(3, 5)]
     public List<string> dialogues;
 
-    [Header("Preferências")]
+    [Header("Preferência")]
+    [Tooltip("Instrumento que o cliente realmente deseja.")]
     public InstrumentData desiredInstrument;
+
+    [Header("Instrumentos Aceitos")]
+    [Tooltip("Instrumentos que o cliente aceita, mas não são sua preferência.")]
+    public List<InstrumentData> acceptedInstruments = new List<InstrumentData>();
 }

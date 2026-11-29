@@ -15,6 +15,10 @@ MonoBehaviour:
   customerName: Dam
   dialogues:
   - "Ol\xE1!"
-  - 'Estou montando uma banda e preciso de algo que seja bom para sons pesados! '
-  - Consegue me ajudar??
+  - "Estou montando uma banda e a gente toca umas m\xFAsicas bem pesadas. Quero um
+    som encorpado, que fa\xE7a os riffs parecerem enormes."
+  - "Quando entra aquela parte mais pesada, preciso que a guitarra tenha presen\xE7a.
+    N\xE3o quero que o som pare\xE7a fino demais no meio da banda."
   desiredInstrument: {fileID: 11400000, guid: e18866d3cb623774ebfde831a87fc127, type: 2}
+  acceptedInstruments:
+  - {fileID: 11400000, guid: 08cfcff010e4ee04fb950a09f83939f9, type: 2}

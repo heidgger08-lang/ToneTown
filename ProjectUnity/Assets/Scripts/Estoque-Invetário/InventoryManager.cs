@@ -7,6 +7,9 @@ public class InventoryManager : MonoBehaviour
 {
     public static InventoryManager Instance;
 
+    [Header("Instrumentos do jogo")]
+    [SerializeField] private InstrumentData[] allInstruments;
+
     // Guarda a quantidade de cada instrumento.
     private Dictionary<InstrumentData, int> inventory =
         new Dictionary<InstrumentData, int>();
@@ -26,7 +29,29 @@ public class InventoryManager : MonoBehaviour
         }
     }
 
-    // Adiciona um instrumento ao estoque.
+    private void Start()
+    {
+        LoadInventory();
+
+        Debug.Log("===== INVENTÁRIO INICIAL =====");
+
+        foreach (InstrumentData instrument in allInstruments)
+        {
+            if (instrument != null)
+            {
+                Debug.Log(
+                    $"{instrument.instrumentName}: {GetQuantity(instrument)} unidades"
+                );
+            }
+        }
+
+        OnInventoryChanged?.Invoke();
+    }
+
+    // =========================
+    // ADICIONAR INSTRUMENTO
+    // =========================
+
     public void AddInstrument(InstrumentData instrument)
     {
         if (instrument == null)
@@ -49,9 +74,14 @@ public class InventoryManager : MonoBehaviour
         );
 
         OnInventoryChanged?.Invoke();
+
+        SaveInventory();
     }
 
-    // Remove um instrumento do estoque.
+    // =========================
+    // REMOVER INSTRUMENTO
+    // =========================
+
     public bool RemoveInstrument(InstrumentData instrument)
     {
         if (instrument == null)
@@ -86,10 +116,15 @@ public class InventoryManager : MonoBehaviour
 
         OnInventoryChanged?.Invoke();
 
+        SaveInventory();
+
         return true;
     }
 
-    // Retorna a quantidade de determinado instrumento.
+    // =========================
+    // CONSULTAR QUANTIDADE
+    // =========================
+
     public int GetQuantity(InstrumentData instrument)
     {
         if (instrument == null)
@@ -103,5 +138,92 @@ public class InventoryManager : MonoBehaviour
         }
 
         return 0;
+    }
+
+    // =========================
+    // SALVAR INVENTÁRIO
+    // =========================
+
+    private void SaveInventory()
+    {
+        if (SaveManager.Instance == null)
+        {
+            Debug.LogWarning("InventoryManager: SaveManager não encontrado.");
+            return;
+        }
+
+        List<InstrumentSaveData> savedInventory =
+            new List<InstrumentSaveData>();
+
+        foreach (KeyValuePair<InstrumentData, int> item in inventory)
+        {
+            InstrumentSaveData savedItem = new InstrumentSaveData();
+
+            savedItem.instrumentName = item.Key.instrumentName;
+            savedItem.quantity = item.Value;
+
+            savedInventory.Add(savedItem);
+        }
+
+        SaveManager.Instance.SaveInventory(savedInventory);
+    }
+
+    // =========================
+    // CARREGAR INVENTÁRIO
+    // =========================
+
+    private void LoadInventory()
+    {
+        if (SaveManager.Instance == null)
+        {
+            Debug.LogWarning("InventoryManager: SaveManager não encontrado.");
+            return;
+        }
+
+        List<InstrumentSaveData> savedInventory =
+            SaveManager.Instance.LoadInventory();
+
+        if (savedInventory == null)
+        {
+            return;
+        }
+
+        inventory.Clear();
+
+        foreach (InstrumentSaveData savedItem in savedInventory)
+        {
+            InstrumentData instrument = FindInstrument(savedItem.instrumentName);
+
+            if (instrument == null)
+            {
+                Debug.LogWarning(
+                    $"Instrumento não encontrado: {savedItem.instrumentName}"
+                );
+
+                continue;
+            }
+
+            if (savedItem.quantity > 0)
+            {
+                inventory[instrument] = savedItem.quantity;
+            }
+        }
+
+        Debug.Log("Inventário carregado.");
+    }
+
+    // Procura o ScriptableObject pelo nome.
+    private InstrumentData FindInstrument(string instrumentName)
+    {
+        foreach (InstrumentData instrument in allInstruments)
+        {
+            if (instrument != null &&
+                instrument.instrumentName == instrumentName)
+            {
+                return instrument;
+            }
+        }
+
+        return null;
     }
 }
