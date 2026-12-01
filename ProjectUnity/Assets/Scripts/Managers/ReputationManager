@@ -1,0 +1,78 @@
+
+using UnityEngine;
+using System;
+
+public class ReputationManager : MonoBehaviour
+{
+    public static ReputationManager Instance;
+
+    [Header("Reputação")]
+    [SerializeField] private int reputation = 0;
+
+    public int Reputation => reputation;
+
+    public event Action<int, int> OnReputationChanged;
+
+    public enum ReputationLevel
+    {
+        Desonesta,
+        Malvista,
+        Desconhecida,
+        Respeitada,
+        Admirada
+    }
+
+    public ReputationLevel CurrentLevel
+    {
+        get
+        {
+            if (reputation <= -61)
+                return ReputationLevel.Desonesta;
+
+            if (reputation <= -21)
+                return ReputationLevel.Malvista;
+
+            if (reputation <= 20)
+                return ReputationLevel.Desconhecida;
+
+            if (reputation <= 60)
+                return ReputationLevel.Respeitada;
+
+            return ReputationLevel.Admirada;
+        }
+    }
+
+    private void Awake()
+    {
+        if (Instance == null)
+        {
+            Instance = this;
+        }
+        else
+        {
+            Destroy(gameObject);
+        }
+    }
+
+    public void ChangeReputation(int amount)
+    {
+        int oldReputation = reputation;
+
+        reputation = Mathf.Clamp(reputation + amount, -100, 100);
+
+        if (oldReputation != reputation)
+        {
+            OnReputationChanged?.Invoke(oldReputation, reputation);
+
+            Debug.Log("Reputação alterada: " + oldReputation + " → " + reputation);
+        }
+    }
+
+    public void ResetReputation()
+    {
+        int oldReputation = reputation;
+        reputation = 0;
+
+        OnReputationChanged?.Invoke(oldReputation, reputation);
+    }
+}
