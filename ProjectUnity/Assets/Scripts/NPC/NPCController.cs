@@ -18,6 +18,7 @@ public class NPCController : MonoBehaviour
 
     [Header("Paciência do Cliente")]
     [SerializeField] private float patienceTime = 20f;
+    [SerializeField] private NPCPatienceBar patienceBar;
 
     private float patienceTimer;
     private bool patienceStarted = false;
@@ -41,6 +42,12 @@ public class NPCController : MonoBehaviour
     private void Start()
     {
         currentState = NPCState.WalkingToCounter;
+
+        // Esconde a barra enquanto o NPC está caminhando.
+        if (patienceBar != null)
+        {
+            patienceBar.SetVisible(false);
+        }
 
         if (animator == null)
         {
@@ -113,6 +120,13 @@ public class NPCController : MonoBehaviour
             patienceTimer = patienceTime;
             patienceStarted = true;
 
+            // Mostra a barra cheia.
+            if (patienceBar != null)
+            {
+                patienceBar.SetVisible(true);
+                patienceBar.UpdateBar(1f);
+            }
+
             Debug.Log(
                 $"{customerData.customerName} está esperando atendimento."
             );
@@ -126,12 +140,20 @@ public class NPCController : MonoBehaviour
 
         patienceTimer -= Time.deltaTime;
 
+        // Calcula quanto de paciência ainda resta (de 0 a 1).
+        float normalizedPatience = patienceTimer / patienceTime;
+
+        // Atualiza a barra visual.
+        if (patienceBar != null)
+        {
+            patienceBar.UpdateBar(normalizedPatience);
+        }
+
         if (patienceTimer <= 0f)
         {
             CustomerLeavesWithoutService();
         }
     }
-
     private void CustomerLeavesWithoutService()
     {
         if (currentState == NPCState.Leaving)
@@ -142,6 +164,12 @@ public class NPCController : MonoBehaviour
         );
 
         patienceStarted = false;
+
+        // Esconde a barra ao desistir.
+        if (patienceBar != null)
+        {
+            patienceBar.SetVisible(false);
+        }
 
         currentState = NPCState.Leaving;
 
@@ -240,6 +268,12 @@ public class NPCController : MonoBehaviour
         // Cancela o timer de paciência.
         patienceStarted = false;
 
+        // Esconde a barra quando começa o atendimento.
+        if (patienceBar != null)
+        {
+            patienceBar.SetVisible(false);
+        }
+
         Debug.Log(
             $"{customerData.customerName} começou a ser atendido."
         );
@@ -253,6 +287,12 @@ public class NPCController : MonoBehaviour
             return;
 
         patienceStarted = false;
+
+        // Esconde a barra ao finalizar o atendimento.
+        if (patienceBar != null)
+        {
+            patienceBar.SetVisible(false);
+        }
 
         currentState = NPCState.Leaving;
 
