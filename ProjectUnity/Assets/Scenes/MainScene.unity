@@ -3443,6 +3443,54 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &489688575
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 489688576}
+  - component: {fileID: 489688577}
+  m_Layer: 0
+  m_Name: ParedeManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &489688576
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489688575}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1816437915}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &489688577
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 489688575}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3a59a4003354bf546a38cb9462c339c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ShopWallManager
+  displays:
+  - {fileID: 784548160}
+  - {fileID: 1054174532}
+  - {fileID: 892241499}
 --- !u!1 &504018943
 GameObject:
   m_ObjectHideFlags: 0
@@ -5944,8 +5992,9 @@ GameObject:
   m_Component:
   - component: {fileID: 784548158}
   - component: {fileID: 784548159}
+  - component: {fileID: 784548160}
   m_Layer: 0
-  m_Name: pixil-frame-0_0
+  m_Name: Acostic
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6025,6 +6074,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &784548160
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 784548157}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec39b4f8cb082e247b2679b352fbb57b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InstrumentDisplay
+  instrumentData: {fileID: 11400000, guid: 6dee9521276a9184f8ab500fe037c1ff, type: 2}
 --- !u!1 &797913674
 GameObject:
   m_ObjectHideFlags: 0
@@ -6513,8 +6575,9 @@ GameObject:
   m_Component:
   - component: {fileID: 892241497}
   - component: {fileID: 892241498}
+  - component: {fileID: 892241499}
   m_Layer: 0
-  m_Name: pixil-frame-0_2
+  m_Name: Strato
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6529,7 +6592,7 @@ Transform:
   m_GameObject: {fileID: 892241496}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -2.6106334, y: 8.14039, z: 0}
+  m_LocalPosition: {x: -3.76, y: 8.14039, z: 0}
   m_LocalScale: {x: 1.3, y: 1.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -6594,6 +6657,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &892241499
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 892241496}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec39b4f8cb082e247b2679b352fbb57b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InstrumentDisplay
+  instrumentData: {fileID: 11400000, guid: 08cfcff010e4ee04fb950a09f83939f9, type: 2}
 --- !u!1 &943891023
 GameObject:
   m_ObjectHideFlags: 0
@@ -7104,8 +7180,9 @@ GameObject:
   m_Component:
   - component: {fileID: 1054174530}
   - component: {fileID: 1054174531}
+  - component: {fileID: 1054174532}
   m_Layer: 0
-  m_Name: pixil-frame-0_1
+  m_Name: LesPaul
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7120,7 +7197,7 @@ Transform:
   m_GameObject: {fileID: 1054174529}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -3.9178615, y: 8.113529, z: 0}
+  m_LocalPosition: {x: -2.42, y: 8.113529, z: 0}
   m_LocalScale: {x: 1.3, y: 1.3, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -7185,6 +7262,19 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1054174532
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1054174529}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec39b4f8cb082e247b2679b352fbb57b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::InstrumentDisplay
+  instrumentData: {fileID: 11400000, guid: e18866d3cb623774ebfde831a87fc127, type: 2}
 --- !u!1 &1073310798
 GameObject:
   m_ObjectHideFlags: 0
@@ -9422,6 +9512,7 @@ Transform:
   - {fileID: 1735249831}
   - {fileID: 146426757}
   - {fileID: 363170034}
+  - {fileID: 489688576}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1923999623
