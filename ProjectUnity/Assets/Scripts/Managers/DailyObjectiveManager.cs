@@ -21,6 +21,7 @@ public class DailyObjectiveManager : MonoBehaviour
     [SerializeField] private float delayBeforeFade = 1f;
     [SerializeField] private float fadeDuration = 0.5f;
 
+    private bool cleaningObjectiveCompleted = false;
     private bool counterObjectiveCompleted = false;
     private bool firstCustomerObjective = true;
 
@@ -45,6 +46,7 @@ public class DailyObjectiveManager : MonoBehaviour
         if (!sessionInitialized)
         {
             // Nova sessão: reinicia os objetivos.
+            cleaningObjectiveCompleted = false;
             counterObjectiveCompleted = false;
             firstCustomerObjective = true;
             salesCount = 0;
@@ -99,6 +101,7 @@ public class DailyObjectiveManager : MonoBehaviour
 
         if (!SaveManager.Instance.SaveExists())
         {
+            cleaningObjectiveCompleted = false;
             counterObjectiveCompleted = false;
             firstCustomerObjective = true;
             salesCount = 0;
@@ -108,6 +111,7 @@ public class DailyObjectiveManager : MonoBehaviour
         }
 
         SaveManager.Instance.LoadObjectives(
+            out cleaningObjectiveCompleted,
             out counterObjectiveCompleted,
             out firstCustomerObjective,
             out salesCount,
@@ -136,6 +140,7 @@ public class DailyObjectiveManager : MonoBehaviour
         }
 
         SaveManager.Instance.SaveObjectives(
+            cleaningObjectiveCompleted,
             counterObjectiveCompleted,
             firstCustomerObjective,
             salesCount,
@@ -158,7 +163,12 @@ public class DailyObjectiveManager : MonoBehaviour
             return;
         }
 
-        if (!counterObjectiveCompleted)
+        if (!cleaningObjectiveCompleted)
+        {
+            objectiveText.text =
+                "☐ Limpe a loja";
+        }
+        else if (!counterObjectiveCompleted)
         {
             objectiveText.text =
                 "☐ Compre um instrumento no jornal";
@@ -175,12 +185,41 @@ public class DailyObjectiveManager : MonoBehaviour
     }
 
     // =========================
+    // PRIMEIRA LIMPEZA
+    // =========================
+
+    public void RegisterCleaningCompleted()
+    {
+        if (cleaningObjectiveCompleted)
+            return;
+
+        cleaningObjectiveCompleted = true;
+
+        Debug.Log("Objetivo de limpeza concluído!");
+
+        SaveObjectives();
+
+        StartCoroutine(ShowPurchaseObjective());
+    }
+
+    private IEnumerator ShowPurchaseObjective()
+    {
+        yield return new WaitForSeconds(delayBeforeFade);
+
+        yield return StartCoroutine(FadeOut());
+
+        UpdateObjectiveText();
+
+        yield return StartCoroutine(FadeIn());
+    }
+
+    // =========================
     // PRIMEIRA COMPRA
     // =========================
 
     public void RegisterPurchase()
     {
-        if (counterObjectiveCompleted)
+        if (!cleaningObjectiveCompleted || counterObjectiveCompleted)
             return;
 
         counterObjectiveCompleted = true;
@@ -297,6 +336,11 @@ public class DailyObjectiveManager : MonoBehaviour
     public int GetTotalMoneyEarned()
     {
         return totalMoneyEarned;
+    }
+
+    public bool IsCleaningObjectiveCompleted()
+    {
+        return cleaningObjectiveCompleted;
     }
 
     // =========================

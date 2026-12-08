@@ -105,11 +105,13 @@ public class SaveManager : MonoBehaviour
     // =========================
 
     public void SaveObjectives(
+        bool cleaningObjectiveCompleted,
         bool counterObjectiveCompleted,
         bool firstCustomerObjective,
         int salesCount,
         int totalMoneyEarned)
     {
+        currentSave.cleaningObjectiveCompleted = cleaningObjectiveCompleted;
         currentSave.counterObjectiveCompleted = counterObjectiveCompleted;
         currentSave.firstCustomerObjective = firstCustomerObjective;
         currentSave.salesCount = salesCount;
@@ -119,11 +121,13 @@ public class SaveManager : MonoBehaviour
     }
 
     public void LoadObjectives(
+        out bool cleaningObjectiveCompleted,
         out bool counterObjectiveCompleted,
         out bool firstCustomerObjective,
         out int salesCount,
         out int totalMoneyEarned)
     {
+        cleaningObjectiveCompleted = currentSave.cleaningObjectiveCompleted;
         counterObjectiveCompleted = currentSave.counterObjectiveCompleted;
         firstCustomerObjective = currentSave.firstCustomerObjective;
         salesCount = currentSave.salesCount;

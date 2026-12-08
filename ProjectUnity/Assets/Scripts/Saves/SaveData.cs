@@ -11,6 +11,7 @@ public class SaveData
     public List<InstrumentSaveData> inventory = new List<InstrumentSaveData>();
 
     // Objetivos
+    public bool cleaningObjectiveCompleted;
     public bool counterObjectiveCompleted;
     public bool firstCustomerObjective;
     public int salesCount;
