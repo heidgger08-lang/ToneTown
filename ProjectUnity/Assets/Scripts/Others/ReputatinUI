@@ -1,0 +1,125 @@
+
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+using System.Collections;
+
+public class ReputationUI : MonoBehaviour
+{
+    [Header("Referências")]
+    public Image reputationFill;
+    public TMP_Text reputationMessage;
+    public CanvasGroup canvasGroup;
+
+    [Header("Animação do painel")]
+    public float fadeSpeed = 3f;
+    public float displayDuration = 3f;
+
+    [Header("Animação da barra")]
+    public float barAnimationSpeed = 0.8f;
+
+    [Header("Cores")]
+    public Color negativeColor = new Color(0.65f, 0.25f, 0.20f);
+    public Color neutralColor = new Color(0.70f, 0.58f, 0.38f);
+    public Color positiveColor = new Color(0.30f, 0.48f, 0.34f);
+
+    private float targetFillAmount = 0.5f;
+
+    private Coroutine displayCoroutine;
+
+    private void Start()
+    {
+        if (ReputationManager.Instance == null)
+        {
+            Debug.LogError("ReputationManager não encontrado!");
+            return;
+        }
+
+        ReputationManager.Instance.OnReputationChanged += UpdateReputation;
+
+        UpdateVisuals(ReputationManager.Instance.Reputation);
+
+        reputationFill.fillAmount = targetFillAmount;
+
+        canvasGroup.alpha = 0f;
+    }
+
+    private void Update()
+    {
+        reputationFill.fillAmount = Mathf.MoveTowards(
+            reputationFill.fillAmount,
+            targetFillAmount,
+            barAnimationSpeed * Time.deltaTime
+        );
+    }
+
+    private void OnDestroy()
+    {
+        if (ReputationManager.Instance != null)
+        {
+            ReputationManager.Instance.OnReputationChanged -= UpdateReputation;
+        }
+    }
+
+    private void UpdateReputation(int oldValue, int newValue)
+    {
+        UpdateVisuals(newValue);
+
+        if (displayCoroutine != null)
+        {
+            StopCoroutine(displayCoroutine);
+        }
+
+        displayCoroutine = StartCoroutine(ShowPanel());
+    }
+
+    private void UpdateVisuals(int reputation)
+    {
+        targetFillAmount = (reputation + 100f) / 200f;
+
+        if (reputation <= -21)
+        {
+            reputationFill.color = negativeColor;
+        }
+        else if (reputation >= 21)
+        {
+            reputationFill.color = positiveColor;
+        }
+        else
+        {
+            reputationFill.color = neutralColor;
+        }
+
+        reputationMessage.text =
+            ReputationManager.Instance.CurrentLevel.ToString().ToUpper();
+    }
+
+    private IEnumerator ShowPanel()
+    {
+        while (canvasGroup.alpha < 1f)
+        {
+            canvasGroup.alpha = Mathf.MoveTowards(
+                canvasGroup.alpha,
+                1f,
+                fadeSpeed * Time.unscaledDeltaTime
+            );
+
+            yield return null;
+        }
+
+        yield return new WaitForSecondsRealtime(displayDuration);
+
+        while (canvasGroup.alpha > 0f)
+        {
+            canvasGroup.alpha = Mathf.MoveTowards(
+                canvasGroup.alpha,
+                0f,
+                fadeSpeed * Time.unscaledDeltaTime
+            );
+
+            yield return null;
+        }
+
+        displayCoroutine = null;
+    }
+}
