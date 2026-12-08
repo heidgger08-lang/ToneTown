@@ -1,0 +1,18 @@
+
+using UnityEngine;
+
+public class ReputationTest : MonoBehaviour
+{
+    private void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.O))
+        {
+            ReputationManager.Instance.ChangeReputation(5);
+        }
+
+        if (Input.GetKeyDown(KeyCode.L))
+        {
+            ReputationManager.Instance.ChangeReputation(-5);
+        }
+    }
+}
